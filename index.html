@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>EngFit — 장문독해 단어시험 Lv.5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html { font-size: 16px; }
+  body { font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #f1f5f9; min-height: 100vh; }
+  .en { font-family: 'Patrick Hand', 'Noto Sans KR', cursive; }
+  .wrap { max-width: 440px; margin: 0 auto; padding: 20px 16px 80px; }
+  .brand { display: inline-flex; align-items: baseline; gap: 2px; font-family: 'Patrick Hand', cursive; font-size: 1.5rem; letter-spacing: 0.5px; }
+  .brand .eng { color: #3b82f6; } .brand .fit { color: #f97316; }
+  .brand-sm { font-size: 1.05rem; }
+  .hidden { display: none !important; }
+  .btn { display: block; width: 100%; padding: 17px; border-radius: 14px; border: none; cursor: pointer; background: linear-gradient(135deg,#3b82f6,#8b5cf6); color: #fff; font-size: 1.1rem; font-weight: 700; font-family: inherit; }
+  .btn:disabled { background: #334155; color: #64748b; cursor: default; }
+  .btn.ghost { background: #1e293b; border: 1px solid #334155; color: #94a3b8; font-weight: 500; }
+
+  /* ── start ── */
+  #start-screen { padding-top: 42px; text-align: center; }
+  .badge { font-size: 0.8rem; letter-spacing: 3px; color: #64748b; text-transform: uppercase; margin: 22px 0 8px; }
+  #start-screen h1 { font-size: 1.85rem; font-weight: 900; line-height: 1.35; }
+  .sub { font-size: 0.92rem; color: #94a3b8; margin-top: 10px; }
+  .name-box { margin: 30px 0 16px; text-align: left; }
+  .name-box label { font-size: 0.82rem; color: #94a3b8; display: block; margin-bottom: 6px; }
+  input[type=text] { width: 100%; padding: 14px 16px; font-size: 1.05rem; border-radius: 12px; border: 1px solid #334155; background: #1e293b; color: #f1f5f9; outline: none; font-family: inherit; }
+  input[type=text]:focus { border-color: #3b82f6; }
+  .info { margin-top: 22px; padding: 15px 18px; border-radius: 12px; background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.15); font-size: 0.83rem; color: #94a3b8; line-height: 1.9; text-align: left; }
+  .sec-label { font-size: 0.82rem; color: #94a3b8; display: block; margin: 20px 0 8px; text-align: left; }
+  .sec-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .sec-btn { padding: 12px 6px; border-radius: 12px; border: 1.5px solid #334155; background: #1e293b; color: #cbd5e1; cursor: pointer; font-family: inherit; font-size: 0.88rem; font-weight: 500; line-height: 1.35; transition: border-color 0.12s, background 0.12s; }
+  .sec-btn .range { display: block; font-size: 0.72rem; color: #64748b; }
+  .sec-btn.on { border-color: #3b82f6; background: rgba(59,130,246,0.14); color: #f8fafc; font-weight: 700; }
+  .sec-btn.on .range { color: #93c5fd; }
+
+  /* ── quiz ── */
+  #topbar { position: sticky; top: 0; z-index: 10; background: rgba(30,41,59,0.96); backdrop-filter: blur(4px); border-bottom: 1px solid #334155; padding: 9px 16px 10px; }
+  .topline { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; max-width: 440px; margin-left: auto; margin-right: auto; }
+  .topline .meta { font-size: 0.8rem; color: #94a3b8; font-variant-numeric: tabular-nums; }
+  .pbar { height: 4px; background: #334155; border-radius: 2px; overflow: hidden; max-width: 440px; margin: 0 auto; }
+  .pbar > div { height: 100%; width: 0%; background: linear-gradient(90deg,#3b82f6,#8b5cf6); transition: width 0.25s; }
+  .qcard { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 26px 20px; margin-bottom: 16px; }
+  .qhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .qno { font-size: 0.78rem; font-weight: 600; letter-spacing: 1px; }
+  .qtype { font-size: 0.72rem; font-weight: 500; padding: 3px 9px; border-radius: 6px; }
+  .qword { font-weight: 700; line-height: 1.4; word-break: keep-all; }
+  .qword.ek { font-family: 'Patrick Hand', cursive; font-size: 2.1em; font-weight: 400; }
+  .qword.ke { font-size: 1.65em; }
+  .choice { display: flex; align-items: center; gap: 12px; width: 100%; padding: 13px 16px; margin-bottom: 9px; border-radius: 12px; border: 1.5px solid #334155; background: #1e293b; cursor: pointer; text-align: left; color: #cbd5e1; transition: border-color 0.12s, background 0.12s; font-family: inherit; }
+  .choice .cnum { flex-shrink: 0; width: 24px; text-align: center; font-size: 1.05rem; color: #94a3b8; }
+  .choice .ctext { line-height: 1.45; word-break: keep-all; }
+  .choice .ctext.ko { font-size: 0.96em; font-family: 'Noto Sans KR', sans-serif; }
+  .choice .ctext.en { font-size: 1.44em; font-family: 'Patrick Hand', cursive; }
+  .choice.sel-ek { border-color: #3b82f6; background: rgba(59,130,246,0.14); color: #f8fafc; }
+  .choice.sel-ek .cnum { color: #3b82f6; }
+  .choice.sel-ke { border-color: #f97316; background: rgba(249,115,22,0.14); color: #f8fafc; }
+  .choice.sel-ke .cnum { color: #f97316; }
+  #prev-btn { margin-top: 14px; }
+  .kbd-hint { text-align: center; font-size: 0.72rem; color: #475569; margin-top: 14px; }
+
+  /* ── result ── */
+  #result-screen { padding-top: 30px; }
+  .rcard { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 26px 20px; margin-bottom: 14px; text-align: center; }
+  .score-big { font-size: 2.6rem; font-weight: 900; margin: 8px 0 2px; background: linear-gradient(135deg,#3b82f6,#8b5cf6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .score-sub { font-size: 0.95rem; color: #94a3b8; }
+  #submit-status { font-size: 0.88rem; margin: 14px 0 4px; min-height: 1.3em; }
+  #kakao-btn { margin-top: 10px; background: #fee500; color: #191919; }
+  #kakao-btn.done { background: #22c55e; color: #fff; }
+  .copy-area { width: 100%; margin-top: 10px; padding: 12px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #cbd5e1; font-size: 0.82rem; line-height: 1.6; font-family: inherit; }
+  .wrong-title { font-size: 1rem; font-weight: 700; margin: 24px 0 12px; color: #f8fafc; text-align: left; }
+  .witem { background: #1e293b; border: 1px solid #334155; border-left: 4px solid #ef4444; border-radius: 12px; padding: 14px 16px; margin-bottom: 9px; text-align: left; }
+  .witem .wq { font-weight: 700; margin-bottom: 5px; }
+  .witem .wq .en { font-size: 1.3em; font-weight: 400; }
+  .witem .wrow { font-size: 0.86rem; line-height: 1.7; }
+  .witem .my { color: #f87171; } .witem .ans { color: #4ade80; font-weight: 600; }
+  .witem .wrow .en { font-size: 1.15em; }
+  .allok { padding: 26px; text-align: center; color: #4ade80; font-size: 1.05rem; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<!-- 시작 화면 -->
+<div class="wrap" id="start-screen">
+  <span class="brand"><span class="eng">Eng</span><span class="fit">Fit</span></span>
+  <div class="badge">Long Reading Vocabulary · Lv.5</div>
+  <h1>장문독해 단어시험 <span style="color:#f97316">Lv.5</span><br><span style="font-size:0.62em;font-weight:700;color:#94a3b8">장문 독해 지문 어휘</span></h1>
+  <div class="sub" id="start-sub"></div>
+  <div class="name-box">
+    <label for="name-input">이름</label>
+    <input type="text" id="name-input" placeholder="이름을 입력하세요" maxlength="20" autocomplete="off">
+  </div>
+  <span class="sec-label">영역 선택 (프린트 순서 · 50개씩)</span>
+  <div class="sec-grid" id="sec-grid"></div>
+  <button class="btn" id="start-btn" disabled style="margin-top:18px">시험 시작</button>
+  <div class="info">
+    · 단어 프린트 순서 그대로 50개씩 영역 분할<br>
+    · 영어→한글, 한글→영어 랜덤 혼합 4지선다<br>
+    · 답을 누르면 0.25초 후 자동으로 다음 문제<br>
+    · 이전 버튼으로 돌아가서 답 변경 가능 · 키보드 1~4, ←<br>
+    · 끝나면 결과가 자동 전송되고, 카톡 복사도 가능해요
+  </div>
+</div>
+
+<!-- 문제 화면 -->
+<div id="quiz-screen" class="hidden">
+  <div id="topbar">
+    <div class="topline">
+      <span class="brand brand-sm"><span class="eng">Eng</span><span class="fit">Fit</span></span>
+      <span class="meta" id="prog-text"></span>
+      <span class="meta" id="timer">0:00</span>
+    </div>
+    <div class="pbar"><div id="pfill"></div></div>
+  </div>
+  <div class="wrap">
+    <div class="qcard">
+      <div class="qhead">
+        <span class="qno" id="qno"></span>
+        <span class="qtype" id="qtype"></span>
+      </div>
+      <div class="qword" id="qword"></div>
+    </div>
+    <div id="choices"></div>
+    <button class="btn ghost" id="prev-btn">← 이전 문제</button>
+    <div class="kbd-hint">1 ~ 4 : 답 선택 &nbsp;·&nbsp; ← : 이전 문제</div>
+  </div>
+</div>
+
+<!-- 결과 화면 -->
+<div class="wrap hidden" id="result-screen">
+  <div style="text-align:center"><span class="brand"><span class="eng">Eng</span><span class="fit">Fit</span></span></div>
+  <div class="rcard" style="margin-top:16px">
+    <div style="font-size:0.85rem;color:#94a3b8" id="r-name"></div>
+    <div class="score-big" id="r-score"></div>
+    <div class="score-sub" id="r-sub"></div>
+    <div id="submit-status"></div>
+    <button class="btn" id="kakao-btn">📋 결과 복사해서 카톡으로 보내기</button>
+    <textarea class="copy-area hidden" id="copy-area" rows="7" readonly></textarea>
+  </div>
+  <div class="wrong-title" id="wrong-title"></div>
+  <div id="wrong-list"></div>
+  <button class="btn ghost" id="retry-btn" style="margin-top:18px">다시 풀기</button>
+</div>
+
+<script>
+"use strict";
+
+/* ══════ 결과 자동 전송 (영핏 공통) ══════ */
+var ENGFIT_SUBMIT_URL = "https://script.google.com/macros/s/AKfycbz5IC3cEtaBGW10qZhrjwtjdtGugmcmYb4ZTHS4k-1LOqTRYzW-LfoAPyFB_ShjAqNp/exec";
+
+async function engfitSubmit(r) {
+  var body = JSON.stringify(r);
+  try {
+    var res = await fetch(ENGFIT_SUBMIT_URL, { method: "POST", body: body });
+    var j = await res.json();
+    return j.ok === true;
+  } catch (e) {
+    try {
+      await fetch(ENGFIT_SUBMIT_URL, { method: "POST", mode: "no-cors", body: body });
+      return true;
+    } catch (e2) { return false; }
+  }
+}
+
+var _engfitSent = false;
+async function engfitSubmitWithStatus(r) {
+  if (_engfitSent) return; _engfitSent = true;
+  var el = document.getElementById("submit-status");
+  el.textContent = "결과 전송 중...";
+  el.style.color = "#94a3b8";
+  var ok = await engfitSubmit(r);
+  if (ok) { el.textContent = "✓ 결과가 지나티처에게 자동 전송되었어요"; el.style.color = "#4ade80"; }
+  else { el.textContent = "전송이 안 됐어요 — 아래 버튼으로 복사해서 카톡으로 보내주세요!"; el.style.color = "#f87171"; }
+}
+
+/* ══════ 단어 데이터 ══════ */
+var WORDS = [{"en":"request","ko":"부탁하다, 청하다"},{"en":"morally","ko":"도덕적으로"},{"en":"obvious","ko":"분명한"},{"en":"be caught up with","ko":"~에 사로잡히다"},{"en":"ignore","ko":"무시하다"},{"en":"once","ko":"한번은, 옛날에"},{"en":"receive","ko":"받다"},{"en":"unrelated","ko":"관련 없는"},{"en":"subject","ko":"주제"},{"en":"write back","ko":"써서 보내다, 답장하다"},{"en":"reply","ko":"대답, 답"},{"en":"deal with","ko":"~을 다루다, 처리하다"},{"en":"note","ko":"지적하다, 주목하다"},{"en":"patience","ko":"인내심"},{"en":"remind ~ that ...","ko":"~에게 …을 상기시키다"},{"en":"proper","ko":"적절한"},{"en":"village","ko":"마을"},{"en":"slave","ko":"노예"},{"en":"servant","ko":"하인"},{"en":"unkind","ko":"불친절한"},{"en":"cruel","ko":"잔인한"},{"en":"make a mistake","ko":"실수하다"},{"en":"overcook","ko":"너무 익히다"},{"en":"punish","ko":"벌하다"},{"en":"lock","ko":"(문을) 잠그다"},{"en":"recover","ko":"회복되다"},{"en":"close","ko":"친밀한, 가까운"},{"en":"go by","ko":"(시간이) 지나가다"},{"en":"catch","ko":"잡다"},{"en":"guard","ko":"경비병, 경비원"},{"en":"decide","ko":"마음먹다, 결심하다"},{"en":"severely","ko":"호되게, 심하게"},{"en":"order","ko":"명령하다"},{"en":"put ~ in ...","ko":"…에 ~을 넣다"},{"en":"cage","ko":"우리"},{"en":"somehow","ko":"어찌어찌해서, 어떻게 해서든지"},{"en":"escape","ko":"도망치다"},{"en":"run away","ko":"달아나다"},{"en":"forest","ko":"숲"},{"en":"instead of","ko":"대신에 ~"},{"en":"afraid","ko":"무서워하는, 두려워하는"},{"en":"injure","ko":"다치게 하다"},{"en":"bleed","ko":"피가 나다"},{"en":"search for","ko":"~을 찾다"},{"en":"herb","ko":"약초, 풀"},{"en":"cure","ko":"치료하다"},{"en":"wound","ko":"상처"},{"en":"take care of","ko":"~을 돌보다"},{"en":"as soon as","ko":"~하자마자"},{"en":"lick","ko":"핥다"},{"en":"free","ko":"풀어 주다; 자유로운"},{"en":"treat","ko":"대하다"},{"en":"dodder","ko":"실새삼"},{"en":"absorb","ko":"흡수하다"},{"en":"soak up","ko":"빨아들이다, 흡수하다"},{"en":"sprout","ko":"발아하다, 싹이 나다"},{"en":"stem","ko":"줄기"},{"en":"victim","ko":"희생자"},{"en":"go off","ko":"떠나다"},{"en":"fill out","ko":"(서류를) 작성하다"},{"en":"sidewalk","ko":"보도, 인도"},{"en":"wallet","ko":"지갑"},{"en":"faraway","ko":"멀리 떨어진"},{"en":"breed","ko":"품종"},{"en":"show off","ko":"과시하다"},{"en":"prized","ko":"소중한"},{"en":"possession","ko":"소유물"},{"en":"display","ko":"드러내다, 보이다"},{"en":"gossip","ko":"안 좋은 소문"},{"en":"spelldown","ko":"(틀린 사람은 탈락하는) 철자 알아맞히기 시합"},{"en":"qualification","ko":"자격"},{"en":"citywide","ko":"전 도시의"},{"en":"parlor","ko":"가게"},{"en":"Independent School","ko":"(정부 보조가 없는) 사립학교"},{"en":"grateful","ko":"감사하는"},{"en":"put out","ko":"(불을) 끄다"},{"en":"postpone","ko":"연기하다, 미루다"},{"en":"present","ko":"소개하다, 보여 주다"},{"en":"concept","ko":"개념"},{"en":"address","ko":"(~에게) 연설하다"},{"en":"convey","ko":"전달하다"},{"en":"motivation","ko":"동기, 자극"},{"en":"bridge the gap (between A and B)","ko":"(A와 B 사이의) 간극을 메우다"},{"en":"absolute","ko":"절대적인"},{"en":"burial","ko":"장례식"},{"en":"calm down","ko":"진정하다"},{"en":"hole","ko":"구덩이"},{"en":"as good as","ko":"~나 마찬가지인"},{"en":"comment","ko":"언급"},{"en":"pay attention to","ko":"~에 주목하다[주의를 기울이다]"},{"en":"make it out","ko":"밖으로 나오다"},{"en":"pond","ko":"연못"},{"en":"lesson","ko":"교훈"},{"en":"down","ko":"풀이 죽은, 의기소침한"},{"en":"lift ~ up","ko":"~에게 기운을 북돋아 주다"},{"en":"make it","ko":"성공하다, 제대로 수행하다"},{"en":"suburbs","ko":"교외"},{"en":"two-lane road","ko":"2차선 도로"},{"en":"uphill","ko":"오르막으로"},{"en":"beep","ko":"경적을 울리다"},{"en":"threaten","ko":"위협하다"},{"en":"hallway","ko":"복도"},{"en":"at a standstill","ko":"정지하여"},{"en":"steep","ko":"가파른"},{"en":"windy","ko":"(길이) 꼬불꼬불한"},{"en":"supervisor","ko":"관리자"},{"en":"furious","ko":"화가 난, 성난"},{"en":"frustrated","ko":"실망한, 좌절한"},{"en":"luxury","ko":"즐거움, 사치"},{"en":"enormous","ko":"거대한, 막대한"},{"en":"reverse","ko":"뒤집다, 반대로 하다"},{"en":"interfere with","ko":"~을 방해하다"},{"en":"torn","ko":"찢겨진"},{"en":"slip","ko":"미끄러져 들어가게 하다"},{"en":"need","ko":"궁핍, 빈곤, 필요"},{"en":"learning curve","ko":"학습 곡선"},{"en":"overcome","ko":"극복하다"},{"en":"do’s and don’ts","ko":"주의사항"},{"en":"of use","ko":"쓸모 있는, 유용한"},{"en":"ignition","ko":"(차량의) 점화 장치"},{"en":"results","ko":"결과"},{"en":"doing","ko":"행함"},{"en":"reward","ko":"상"},{"en":"servant","ko":"하인"},{"en":"vowel","ko":"모음"},{"en":"consonant","ko":"자음"},{"en":"look after","ko":"~을 돌보다"},{"en":"find out","ko":"알아내다"},{"en":"gradually","ko":"점차"},{"en":"absorb","ko":"흡수하다"},{"en":"interrupt","ko":"방해하다"},{"en":"homesick","ko":"향수병에 걸린"},{"en":"luggage","ko":"수화물"},{"en":"aggressively","ko":"공격적으로"},{"en":"cautiously","ko":"조심스럽게"},{"en":"the following","ko":"다음, 이하의 것"},{"en":"clue","ko":"단서, 실마리"},{"en":"in the first place","ko":"우선, 첫째로"},{"en":"distracted","ko":"(주의 등이) 빗나간, 산만한"},{"en":"confirm","ko":"확인하다"},{"en":"hesitant","ko":"주저하는, 망설이는"},{"en":"feature","ko":"얼굴의 생김새, 특징"},{"en":"associate A with B","ko":"A를 B와 관련지어 생각하다"},{"en":"wander","ko":"배회하다, 방황하다"},{"en":"reluctantly","ko":"마지못해"},{"en":"admit","ko":"인정하다"},{"en":"pretend to","ko":"∼인 척하다"},{"en":"lick","ko":"핥다"},{"en":"show up","ko":"나타나다"},{"en":"fur","ko":"털"},{"en":"obviously","ko":"분명히"},{"en":"properly","ko":"적절히, 제대로"},{"en":"slight","ko":"약간의"},{"en":"get away with","ko":"(벌 따위)를 교묘히 모면하다"},{"en":"ensure","ko":"반드시 ~하게[이게] 하다"},{"en":"discarded","ko":"버려진"},{"en":"patent","ko":"특허"},{"en":"issue","ko":"발급하다"},{"en":"renowned","ko":"유명한"},{"en":"in return for","ko":"~의 대가로"},{"en":"change manager","ko":"변화 관리자"},{"en":"party","ko":"관련자"},{"en":"consensus","ko":"협의, 의견의 일치"},{"en":"calm oneself","ko":"진정하다, 마음을 가라앉히다"},{"en":"pick up on","ko":"~을 눈치 채다"},{"en":"wrap up","ko":"(진의를) ~에 숨기고 표현하다"},{"en":"cognitive","ko":"인지적인"},{"en":"interpret","ko":"해석하다"},{"en":"motivate","ko":"자극하다, 동기를 부여하다"},{"en":"mechanism","ko":"기제, 방법"},{"en":"wag","ko":"흔들다"},{"en":"whine","ko":"낑낑대다, 칭얼거리다"},{"en":"determined","ko":"단호한, 결연한"},{"en":"proceed to","ko":"계속해서 ~하다"},{"en":"shower","ko":"쏟다, 퍼붓다"},{"en":"leave over","ko":"~을 남기다"},{"en":"avoid","ko":"피하다"},{"en":"self-defeating","ko":"자멸적인"},{"en":"destructive","ko":"파괴적인, 해로운"},{"en":"pat on the back","ko":"칭찬하다, 격려하다"},{"en":"self-esteem","ko":"자존감"},{"en":"kick in","ko":"효과가 나타나기 시작하다"},{"en":"reserve","ko":"마련해 두다, 예약하다"},{"en":"acknowledge","ko":"인정하다, 인지하다"},{"en":"loving-kindness","ko":"자애심"},{"en":"instinct","ko":"본능"},{"en":"legend","ko":"전설"},{"en":"annoy","ko":"짜증나게 하다"},{"en":"wisdom","ko":"지혜"},{"en":"peacock","ko":"공작새"},{"en":"extinct","ko":"멸종된"},{"en":"foster","ko":"기르다, 촉진시키다"},{"en":"drive","ko":"(못·말뚝 따위를) 박다"},{"en":"hold one’s temper","ko":"화를 참다"},{"en":"destination","ko":"목적지"},{"en":"arise","ko":"생기다, 발생하다"},{"en":"wholeheartedly","ko":"전심전력으로, 진심으로"},{"en":"entrust","ko":"맡기다"},{"en":"surety","ko":"보증, 확실"},{"en":"pilot","ko":"안내하다, 조종하다"},{"en":"unquestionably","ko":"의심할 나위 없이, 분명히"},{"en":"navigate","ko":"항해하다, 조종하다"},{"en":"negative","ko":"부정적인"},{"en":"autopilot","ko":"자동 조종 장치"},{"en":"discontented","ko":"불만족한"},{"en":"sixth grader","ko":"6학년 학생"},{"en":"report card","ko":"성적표"},{"en":"subtract","ko":"빼다"},{"en":"multiply","ko":"곱하다"},{"en":"divide","ko":"나누다"},{"en":"get a chance","ko":"기회를 얻다"},{"en":"eye opener","ko":"두 눈을 뜨게 해 주는[놀라운] 사건[경험]"},{"en":"workbook","ko":"연습 문제집"},{"en":"like father, like son","ko":"부전자전"},{"en":"emphasize","ko":"강조하다"},{"en":"yell","ko":"외치다"},{"en":"murmur","ko":"중얼거리다"},{"en":"witness","ko":"목격하다"},{"en":"spring up","ko":"솟아오르다"},{"en":"venture","ko":"(위험을 무릅쓰고 모험하듯) 가다"},{"en":"seek","ko":"찾다, 구하다"},{"en":"head","ko":"향하다"},{"en":"gem","ko":"보석"},{"en":"gemstone","ko":"보석의 원석"},{"en":"a handful of","ko":"한 움큼 ~"},{"en":"desirable","ko":"바람직한"},{"en":"theft","ko":"절도"},{"en":"reflect","ko":"반영하다"},{"en":"in every matter","ko":"모든 문제에서"},{"en":"cooperation","ko":"협력"},{"en":"characterize","ko":"특징짓다, 특징이 되다"},{"en":"widespread","ko":"광범위한"},{"en":"wide","ko":"큰 차이의"},{"en":"slope","ko":"경사"},{"en":"cup","ko":"(골프) 컵 (공을 쳐서 넣는 구멍)"},{"en":"fairway","ko":"(골프) 중간의 잔디 구역"},{"en":"roll back","ko":"뒤로 구르다"},{"en":"hook","ko":"(골프) 공이 휘어져 가도록 치다"},{"en":"inquisitive","ko":"탐구의"},{"en":"ingredient","ko":"요소"},{"en":"confirm","ko":"확인하다"},{"en":"budding","ko":"신진의, 신예의"},{"en":"transfer","ko":"전학을 하다"},{"en":"make fun of","ko":"놀리다"},{"en":"eventually","ko":"마침내"}];
+
+var QUIZ_ID = "longreading-vocab-lv5-0704";
+var QUIZ_TITLE = "장문독해 단어시험 Lv.5";
+
+/* ══════ 문제 생성 ══════ */
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+/* 영역: 프린트 순서 그대로 50개씩 분할 */
+var SEC_SIZE = 50;
+var SECTIONS = [];
+for (var s = 0; s < WORDS.length; s += SEC_SIZE) {
+  SECTIONS.push({ from: s + 1, to: Math.min(s + SEC_SIZE, WORDS.length), words: WORDS.slice(s, s + SEC_SIZE) });
+}
+var selectedSec = -1;
+
+function buildQuestions(sectionWords) {
+  return sectionWords.map(function (w) {
+    var ek = Math.random() < 0.5; // true: 영→한
+    var answer = ek ? w.ko : w.en;
+    var pool = WORDS.filter(function (o) {
+      return o !== w && (ek ? o.ko !== w.ko : o.en.toLowerCase() !== w.en.toLowerCase());
+    }).map(function (o) { return ek ? o.ko : o.en; });
+    var seen = {}; var uniq = [];
+    shuffle(pool).forEach(function (p) { if (!seen[p]) { seen[p] = 1; uniq.push(p); } });
+    var options = shuffle([answer].concat(uniq.slice(0, 3)));
+    return { ek: ek, q: ek ? w.en : w.ko, answer: answer, options: options, en: w.en, ko: w.ko };
+  });
+}
+
+/* ══════ 상태 ══════ */
+var studentName = "";
+var QS = [];
+var cur = 0;
+var picked = [];      // index of chosen option per question
+var startTime = 0;
+var timerIv = null;
+var locked = false;
+
+var $ = function (id) { return document.getElementById(id); };
+
+$("start-sub").textContent = "전체 " + WORDS.length + "단어 · " + SECTIONS.length + "개 영역 · 영한/한영 혼합 4지선다";
+
+var secGrid = $("sec-grid");
+SECTIONS.forEach(function (sec, i) {
+  var b = document.createElement("button");
+  b.className = "sec-btn";
+  b.innerHTML = (i + 1) + "영역<span class=\"range\">" + sec.from + "~" + sec.to + "</span>";
+  b.addEventListener("click", function () {
+    selectedSec = i;
+    Array.prototype.forEach.call(secGrid.children, function (c, j) {
+      c.className = "sec-btn" + (j === i ? " on" : "");
+    });
+    updateStartBtn();
+  });
+  secGrid.appendChild(b);
+});
+
+function updateStartBtn() {
+  $("start-btn").disabled = $("name-input").value.trim().length === 0 || selectedSec < 0;
+}
+
+$("name-input").addEventListener("input", updateStartBtn);
+$("name-input").addEventListener("keydown", function (e) {
+  if (e.key === "Enter" && this.value.trim() && selectedSec >= 0) startQuiz();
+});
+$("start-btn").addEventListener("click", startQuiz);
+
+function secLabel() {
+  var sec = SECTIONS[selectedSec];
+  return (selectedSec + 1) + "영역 (" + sec.from + "~" + sec.to + ")";
+}
+
+function startQuiz() {
+  studentName = $("name-input").value.trim();
+  if (!studentName || selectedSec < 0) return;
+  QS = buildQuestions(SECTIONS[selectedSec].words);
+  picked = new Array(QS.length);
+  cur = 0;
+  startTime = Date.now();
+  _engfitSent = false;
+  $("start-screen").classList.add("hidden");
+  $("result-screen").classList.add("hidden");
+  $("quiz-screen").classList.remove("hidden");
+  if (timerIv) clearInterval(timerIv);
+  timerIv = setInterval(function () {
+    var s = Math.floor((Date.now() - startTime) / 1000);
+    $("timer").textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  }, 1000);
+  render();
+}
+
+var CIRCLED = ["①", "②", "③", "④"];
+var ACC = { ek: "#3b82f6", ke: "#f97316" };
+
+function render() {
+  var q = QS[cur];
+  var acc = q.ek ? ACC.ek : ACC.ke;
+  $("prog-text").textContent = (cur + 1) + " / " + QS.length;
+  $("pfill").style.width = ((cur) / QS.length * 100) + "%";
+  $("qno").textContent = "Q" + (cur + 1);
+  $("qno").style.color = acc;
+  var qt = $("qtype");
+  qt.textContent = q.ek ? "영→한" : "한→영";
+  qt.style.color = acc;
+  qt.style.background = acc + "22";
+  var qw = $("qword");
+  qw.textContent = q.q;
+  qw.className = "qword " + (q.ek ? "ek en" : "ke");
+  var box = $("choices");
+  box.innerHTML = "";
+  q.options.forEach(function (opt, i) {
+    var b = document.createElement("button");
+    b.className = "choice" + (picked[cur] === i ? (q.ek ? " sel-ek" : " sel-ke") : "");
+    var num = document.createElement("span");
+    num.className = "cnum"; num.textContent = CIRCLED[i];
+    var tx = document.createElement("span");
+    tx.className = "ctext " + (q.ek ? "ko" : "en");
+    tx.textContent = opt;
+    b.appendChild(num); b.appendChild(tx);
+    b.addEventListener("click", function () { pick(i); });
+    box.appendChild(b);
+  });
+  $("prev-btn").style.visibility = cur === 0 ? "hidden" : "visible";
+  window.scrollTo(0, 0);
+}
+
+function pick(i) {
+  if (locked) return; locked = true;
+  picked[cur] = i;
+  render(); // show selection highlight
+  setTimeout(function () {
+    locked = false;
+    if (cur < QS.length - 1) { cur++; render(); }
+    else finish();
+  }, 250);
+}
+
+$("prev-btn").addEventListener("click", function () {
+  if (locked || cur === 0) return;
+  cur--; render();
+});
+
+document.addEventListener("keydown", function (e) {
+  if ($("quiz-screen").classList.contains("hidden")) return;
+  if (e.key >= "1" && e.key <= "4") pick(Number(e.key) - 1);
+  else if (e.key === "ArrowLeft" && cur > 0 && !locked) { cur--; render(); }
+});
+
+/* ══════ 결과 ══════ */
+var lastResult = null;
+
+function finish() {
+  clearInterval(timerIv);
+  var sec = Math.round((Date.now() - startTime) / 1000);
+  var correct = 0, wrongNos = [], wrongs = [], detail = [];
+  QS.forEach(function (q, i) {
+    var chosen = picked[i] === undefined ? "" : q.options[picked[i]];
+    var ok = chosen === q.answer;
+    if (ok) correct++;
+    else { wrongNos.push(i + 1); wrongs.push({ no: i + 1, q: q, chosen: chosen }); }
+    detail.push({ no: i + 1, ok: ok, chosen: chosen, answer: q.answer });
+  });
+  lastResult = { correct: correct, total: QS.length, sec: sec, wrongs: wrongs, wrongNos: wrongNos };
+
+  $("quiz-screen").classList.add("hidden");
+  $("result-screen").classList.remove("hidden");
+  $("r-name").textContent = studentName + " · " + secLabel() + " · " + new Date().toLocaleDateString("ko-KR");
+  $("r-score").textContent = correct + " / " + QS.length;
+  $("r-sub").textContent = Math.round(correct / QS.length * 100) + "% · " + fmtTime(sec);
+
+  var wl = $("wrong-list");
+  wl.innerHTML = "";
+  if (wrongs.length === 0) {
+    $("wrong-title").textContent = "";
+    var d = document.createElement("div");
+    d.className = "rcard allok";
+    d.textContent = "🎉 만점! 전부 정답이에요!";
+    wl.appendChild(d);
+  } else {
+    $("wrong-title").textContent = "❌ 오답 확인 (" + wrongs.length + "개)";
+    wrongs.forEach(function (w) {
+      var d = document.createElement("div");
+      d.className = "witem";
+      var qspan = w.q.ek ? '<span class="en">' + esc(w.q.en) + '</span>' : esc(w.q.ko);
+      var mySpan = w.chosen === "" ? "(무응답)" : wrapLang(w.chosen, !w.q.ek);
+      d.innerHTML = '<div class="wq">Q' + w.no + '. ' + qspan + '</div>' +
+        '<div class="wrow">내 답: <span class="my">' + mySpan + '</span><br>' +
+        '정답: <span class="ans">' + wrapLang(w.q.answer, !w.q.ek) + '</span>' +
+        ' &nbsp;<span style="color:#64748b">(' + '<span class="en">' + esc(w.q.en) + '</span> = ' + esc(w.q.ko) + ')</span></div>';
+      wl.appendChild(d);
+    });
+  }
+  window.scrollTo(0, 0);
+
+  engfitSubmitWithStatus({
+    quizId: QUIZ_ID,
+    quizTitle: QUIZ_TITLE + " — " + secLabel(),
+    student: studentName,
+    score: correct,
+    total: QS.length,
+    wrong: wrongNos,
+    durationSec: sec,
+    detail: detail
+  });
+}
+
+function wrapLang(text, isEn) {
+  return isEn ? '<span class="en">' + esc(text) + '</span>' : esc(text);
+}
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function fmtTime(sec) {
+  return Math.floor(sec / 60) + "분 " + (sec % 60) + "초";
+}
+
+function buildKakaoText() {
+  var r = lastResult;
+  var date = new Date().toLocaleDateString("ko-KR");
+  var t = "[EngFit 장문독해 단어시험 Lv.5 — " + secLabel() + "]\n";
+  t += studentName + " | " + date + "\n";
+  t += r.correct + "/" + r.total + " (" + Math.round(r.correct / r.total * 100) + "%) | " + fmtTime(r.sec) + "\n";
+  if (r.wrongs.length) {
+    t += "\n[오답 " + r.wrongs.length + "개]\n";
+    r.wrongs.forEach(function (w, i) { t += (i + 1) + ". " + w.q.en + " = " + w.q.ko + "\n"; });
+  } else {
+    t += "\n만점! 전부 정답!";
+  }
+  return t;
+}
+
+$("kakao-btn").addEventListener("click", function () {
+  var msg = buildKakaoText();
+  var btn = $("kakao-btn");
+  function done() { btn.textContent = "✓ 복사 완료! 카톡에 붙여넣기 하세요"; btn.classList.add("done"); }
+  function fallback() {
+    var ta = $("copy-area");
+    ta.value = msg;
+    ta.classList.remove("hidden");
+    ta.focus(); ta.select();
+    try { document.execCommand("copy"); done(); } catch (e) {
+      btn.textContent = "아래 내용을 길게 눌러 복사하세요";
+    }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(msg).then(done).catch(fallback);
+  } else fallback();
+});
+
+$("retry-btn").addEventListener("click", function () {
+  $("result-screen").classList.add("hidden");
+  $("start-screen").classList.remove("hidden");
+  $("kakao-btn").textContent = "📋 결과 복사해서 카톡으로 보내기";
+  $("kakao-btn").classList.remove("done");
+  $("copy-area").classList.add("hidden");
+  window.scrollTo(0, 0);
+});
+</script>
+</body>
+</html>
